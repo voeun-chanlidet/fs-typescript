@@ -1,6 +1,6 @@
-type Weather = "sunny" | "rainy" | "cloudy" | "stormy" | "windy";
+export type Weather = "sunny" | "rainy" | "cloudy" | "stormy" | "windy";
 
-type Visibility = "great" | "good" | "ok" | "poor";
+export type Visibility = "great" | "good" | "ok" | "poor";
 
 export interface Diary {
   id: number;
@@ -11,3 +11,5 @@ export interface Diary {
 }
 
 export type NonSensitiveDiary = Omit<Diary, "comment">;
+
+export type NewDiary = Omit<Diary, "id">;
