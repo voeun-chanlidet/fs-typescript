@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import diaryService from "./services/diaryService";
 import type { NonSensitiveDiary, Visibility, Weather } from "./types";
+import { weatherOptions, visibilityOptions } from "./types";
 import axios from "axios";
 
 function App() {
@@ -52,8 +53,9 @@ function App() {
         {error && <p style={{ color: "red" }}>Error: {error}</p>}
         <div>
           <label>
-            Date
+            date
             <input
+              type="date"
               placeholder="YYYY-MM-DD"
               value={date}
               onChange={(event) => setDate(event.target.value)}
@@ -61,28 +63,38 @@ function App() {
           </label>
         </div>
         <div>
-          <label>
-            Weather
-            <input
-              placeholder="sunny, rainy, cloudy, stormy or windy"
-              value={weather}
-              onChange={(event) => setWeather(event.target.value)}
-            />
-          </label>
+          visibility:
+          {visibilityOptions.map((option) => (
+            <label key={option}>
+              {option}
+              <input
+                type="radio"
+                name="visibility"
+                value={option}
+                checked={visibility === option}
+                onChange={() => setVisibility(option)}
+              />
+            </label>
+          ))}
+        </div>
+        <div>
+          weather:
+          {weatherOptions.map((option) => (
+            <label key={option}>
+              {option}
+              <input
+                type="radio"
+                name="weather"
+                value={option}
+                checked={weather === option}
+                onChange={() => setWeather(option)}
+              />
+            </label>
+          ))}
         </div>
         <div>
           <label>
-            Visibility
-            <input
-              placeholder="great, good, ok or poor"
-              value={visibility}
-              onChange={(event) => setVisibility(event.target.value)}
-            />
-          </label>
-        </div>
-        <div>
-          <label>
-            Comment
+            comment
             <input
               placeholder="Optional comment"
               value={comment}
@@ -96,8 +108,8 @@ function App() {
       {diaries.map((d) => (
         <div key={d.id}>
           <h3>{d.date}</h3>
-          <p>weather: {d.weather}</p>
           <p>visibility: {d.visibility}</p>
+          <p>weather: {d.weather}</p>
         </div>
       ))}
     </div>
