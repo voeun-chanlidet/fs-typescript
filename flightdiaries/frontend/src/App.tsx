@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import diaryService from "./services/diaryService";
 import type { NonSensitiveDiary, Visibility, Weather } from "./types";
+import axios from "axios";
 
 function App() {
   const [diaries, setDiaries] = useState<NonSensitiveDiary[]>([]);
@@ -8,6 +9,7 @@ function App() {
   const [weather, setWeather] = useState("");
   const [visibility, setVisibility] = useState("");
   const [comment, setComment] = useState("");
+  const [error, setError] = useState("");
 
   useEffect(() => {
     diaryService.getAll().then((initialDiaries) => {
@@ -15,7 +17,7 @@ function App() {
     });
   }, []);
 
-  const diaryCreation = (event: React.SyntheticEvent) => {
+  const diaryCreation = async (event: React.SyntheticEvent) => {
     event.preventDefault();
     const newDiary = {
       date: date,
@@ -23,19 +25,31 @@ function App() {
       visibility: visibility as Visibility,
       comment: comment,
     };
-    diaryService.create(newDiary).then((returnedDiary) => {
+    try {
+      const returnedDiary = await diaryService.create(newDiary);
       setDiaries(diaries.concat(returnedDiary));
       setDate("");
       setWeather("");
       setVisibility("");
       setComment("");
-    });
+    } catch (e) {
+      if (axios.isAxiosError<{ error: { message: string }[] }>(e)) {
+        setError(e.response?.data.error[0]?.message ?? e.message);
+      } else {
+        setError("Something went wrong!");
+      }
+
+      setTimeout(() => {
+        setError("");
+      }, 3000);
+    }
   };
 
   return (
     <div>
-      <h2>Diary entries</h2>
+      <h2>Add new entry</h2>
       <form onSubmit={diaryCreation}>
+        {error && <p style={{ color: "red" }}>Error: {error}</p>}
         <div>
           <label>
             Date
@@ -78,6 +92,7 @@ function App() {
         </div>
         <button type="submit">add</button>
       </form>
+      <h2>Diary entries</h2>
       {diaries.map((d) => (
         <div key={d.id}>
           <h3>{d.date}</h3>
