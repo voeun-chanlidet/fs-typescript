@@ -14,7 +14,7 @@ export const Gender = {
 
 export type Gender = (typeof Gender)[keyof typeof Gender];
 
-export type NonSensitivePatient = Omit<Patient, "ssn">;
+// export type NonSensitivePatient = Omit<Patient, "ssn">;
 
 export const NewPatientSchema = z.object({
   name: z.string(),
@@ -26,6 +26,21 @@ export const NewPatientSchema = z.object({
 
 export type NewPatient = z.infer<typeof NewPatientSchema>;
 
-export interface Patient extends NewPatient {
+// export interface Patient extends NewPatient {
+//   id: string;
+// }
+
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type
+export interface Entry {}
+
+export interface Patient {
   id: string;
+  name: string;
+  ssn: string;
+  occupation: string;
+  gender: Gender;
+  dateOfBirth: string;
+  entries: Entry[];
 }
+
+export type NonSensitivePatient = Omit<Patient, "ssn" | "entries">;
