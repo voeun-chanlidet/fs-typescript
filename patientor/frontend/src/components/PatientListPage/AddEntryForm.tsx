@@ -1,6 +1,16 @@
 import { useState } from "react";
 import axios from "axios";
-import { Box, Button, TextField, Typography, Alert } from "@mui/material";
+import {
+  Box,
+  Button,
+  TextField,
+  Typography,
+  MenuItem,
+  Alert,
+  FormControlLabel,
+  Checkbox,
+} from "@mui/material";
+
 import { NewEntry, HealthCheckRating } from "../../types";
 
 interface Props {
@@ -9,23 +19,39 @@ interface Props {
 }
 
 const AddEntryForm = ({ onSubmit, onCancel }: Props) => {
+  const [type, setType] = useState<NewEntry["type"]>("HealthCheck");
+
+  // Common fields
   const [description, setDescription] = useState("");
   const [date, setDate] = useState("");
   const [specialist, setSpecialist] = useState("");
-  const [healthCheckRating, setHealthCheckRating] = useState(0);
   const [diagnosisCodes, setDiagnosisCodes] = useState("");
+
+  // HealthCheck fields
+  const [healthCheckRating, setHealthCheckRating] = useState<HealthCheckRating>(
+    HealthCheckRating.Healthy,
+  );
+
+  // OccupationalHealthcare fields
+  const [employerName, setEmployerName] = useState("");
+  const [sickLeaveEnabled, setSickLeaveEnabled] = useState(false);
+  const [sickLeaveStart, setSickLeaveStart] = useState("");
+  const [sickLeaveEnd, setSickLeaveEnd] = useState("");
+
+  // Hospital fields
+  const [dischargeDate, setDischargeDate] = useState("");
+  const [dischargeCriteria, setDischargeCriteria] = useState("");
+
   const [error, setError] = useState<string | null>(null);
 
   const submit = async (event: React.SyntheticEvent) => {
     event.preventDefault();
     setError(null);
 
-    const entry: NewEntry = {
-      type: "HealthCheck",
+    const commonFields = {
       description,
       date,
       specialist,
-      healthCheckRating: healthCheckRating as HealthCheckRating,
       ...(diagnosisCodes.trim()
         ? {
             diagnosisCodes: diagnosisCodes
@@ -35,6 +61,45 @@ const AddEntryForm = ({ onSubmit, onCancel }: Props) => {
           }
         : {}),
     };
+
+    let entry: NewEntry;
+
+    switch (type) {
+      case "HealthCheck":
+        entry = {
+          ...commonFields,
+          type,
+          healthCheckRating,
+        };
+        break;
+
+      case "OccupationalHealthcare":
+        entry = {
+          ...commonFields,
+          type,
+          employerName,
+          ...(sickLeaveEnabled
+            ? {
+                sickLeave: {
+                  startDate: sickLeaveStart,
+                  endDate: sickLeaveEnd,
+                },
+              }
+            : {}),
+        };
+        break;
+
+      case "Hospital":
+        entry = {
+          ...commonFields,
+          type,
+          discharge: {
+            date: dischargeDate,
+            criteria: dischargeCriteria,
+          },
+        };
+        break;
+    }
 
     try {
       await onSubmit(entry);
@@ -75,7 +140,7 @@ const AddEntryForm = ({ onSubmit, onCancel }: Props) => {
       }}
     >
       <Typography variant="h5" component="h3" sx={{ mb: 2 }}>
-        New HealthCheck Entry
+        New Entry
       </Typography>
 
       {error && (
@@ -83,6 +148,21 @@ const AddEntryForm = ({ onSubmit, onCancel }: Props) => {
           {error}
         </Alert>
       )}
+
+      <TextField
+        select
+        fullWidth
+        label="Entry Type"
+        value={type}
+        onChange={({ target }) => setType(target.value as NewEntry["type"])}
+        margin="dense"
+      >
+        <MenuItem value="HealthCheck">Health Check</MenuItem>
+        <MenuItem value="OccupationalHealthcare">
+          Occupational Healthcare
+        </MenuItem>
+        <MenuItem value="Hospital">Hospital</MenuItem>
+      </TextField>
 
       <TextField
         fullWidth
@@ -113,15 +193,92 @@ const AddEntryForm = ({ onSubmit, onCancel }: Props) => {
         margin="dense"
       />
 
-      <TextField
-        fullWidth
-        required
-        label="Health Check Rating (0-3)"
-        type="number"
-        value={healthCheckRating}
-        onChange={({ target }) => setHealthCheckRating(Number(target.value))}
-        margin="dense"
-      />
+      {type === "HealthCheck" && (
+        <TextField
+          fullWidth
+          required
+          label="Health Check Rating (0-3)"
+          type="number"
+          value={healthCheckRating}
+          onChange={({ target }) =>
+            setHealthCheckRating(Number(target.value) as HealthCheckRating)
+          }
+          margin="dense"
+        />
+      )}
+
+      {type === "OccupationalHealthcare" && (
+        <>
+          <TextField
+            fullWidth
+            required
+            label="Employer Name"
+            value={employerName}
+            onChange={({ target }) => setEmployerName(target.value)}
+            margin="dense"
+          />
+
+          <FormControlLabel
+            control={
+              <Checkbox
+                checked={sickLeaveEnabled}
+                onChange={({ target }) => setSickLeaveEnabled(target.checked)}
+              />
+            }
+            label="Include Sick Leave"
+          />
+
+          {sickLeaveEnabled && (
+            <>
+              <TextField
+                fullWidth
+                required
+                label="Sick Leave Start Date"
+                type="date"
+                value={sickLeaveStart}
+                onChange={({ target }) => setSickLeaveStart(target.value)}
+                margin="dense"
+                slotProps={{ inputLabel: { shrink: true } }}
+              />
+
+              <TextField
+                fullWidth
+                required
+                label="Sick Leave End Date"
+                type="date"
+                value={sickLeaveEnd}
+                onChange={({ target }) => setSickLeaveEnd(target.value)}
+                margin="dense"
+                slotProps={{ inputLabel: { shrink: true } }}
+              />
+            </>
+          )}
+        </>
+      )}
+
+      {type === "Hospital" && (
+        <>
+          <TextField
+            fullWidth
+            required
+            label="Discharge Date"
+            type="date"
+            value={dischargeDate}
+            onChange={({ target }) => setDischargeDate(target.value)}
+            margin="dense"
+            slotProps={{ inputLabel: { shrink: true } }}
+          />
+
+          <TextField
+            fullWidth
+            required
+            label="Discharge Criteria"
+            value={dischargeCriteria}
+            onChange={({ target }) => setDischargeCriteria(target.value)}
+            margin="dense"
+          />
+        </>
+      )}
 
       <TextField
         fullWidth

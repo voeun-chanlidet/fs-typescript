@@ -71,4 +71,7 @@ export type Entry =
   | OccupationalHealthcareEntry
   | HealthCheckEntry;
 
-export type NewEntry = Omit<HealthCheckEntry, "id">;
+type DistributiveOmit<T, K extends PropertyKey> = T extends unknown
+  ? Omit<T, K>
+  : never;
+export type NewEntry = DistributiveOmit<Entry, "id">;
