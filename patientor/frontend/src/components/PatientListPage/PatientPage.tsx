@@ -94,7 +94,7 @@ const PatientPage = () => {
         onClick={() => setShowForm(!showForm)}
         sx={{ mt: 2 }}
       >
-        {showForm ? "Cancel" : "Add Entry"}
+        {showForm ? "Cancel" : "Add New Entry"}
       </Button>
 
       {showForm && (
