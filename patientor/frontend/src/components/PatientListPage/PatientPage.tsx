@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { Patient, Gender, Diagnosis } from "../../types";
+import { Patient, Gender, Diagnosis, NewEntry } from "../../types";
 import patientService from "../../services/patients";
 import diagnosesService from "../../services/diagnoses";
 import EntryDetails from "./EntryDetails";
+import AddEntryForm from "./AddEntryForm";
 
-import { Box, Typography } from "@mui/material";
+import { Box, Typography, Button } from "@mui/material";
 import FemaleIcon from "@mui/icons-material/Female";
 import MaleIcon from "@mui/icons-material/Male";
 import TransgenderIcon from "@mui/icons-material/Transgender";
@@ -14,6 +15,7 @@ const PatientPage = () => {
   const { id } = useParams();
   const [patient, setPatient] = useState<Patient | null>(null);
   const [diagnoses, setDiagnoses] = useState<Diagnosis[]>([]);
+  const [showForm, setShowForm] = useState(false);
   const genderIcon = (gender: Gender) => {
     switch (gender) {
       case Gender.Male:
@@ -42,6 +44,21 @@ const PatientPage = () => {
     };
     void fetchDiagnoses();
   }, []);
+
+  const submitNewEntry = async (values: NewEntry) => {
+    if (!id) return;
+
+    const newEntry = await patientService.createEntry(id, values);
+
+    setPatient((prev) => {
+      if (!prev) return prev;
+
+      return {
+        ...prev,
+        entries: prev.entries.concat(newEntry),
+      };
+    });
+  };
 
   if (!patient) {
     return <div>Loading...</div>;
@@ -72,6 +89,20 @@ const PatientPage = () => {
           <EntryDetails key={entry.id} entry={entry} diagnoses={diagnoses} />
         ))}
       </Box>
+      <Button
+        variant="contained"
+        onClick={() => setShowForm(!showForm)}
+        sx={{ mt: 2 }}
+      >
+        {showForm ? "Cancel" : "Add Entry"}
+      </Button>
+
+      {showForm && (
+        <AddEntryForm
+          onSubmit={submitNewEntry}
+          onCancel={() => setShowForm(false)}
+        />
+      )}
     </>
   );
 };
