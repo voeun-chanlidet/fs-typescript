@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import { Patient, Gender, Diagnosis } from "../../types";
 import patientService from "../../services/patients";
 import diagnosesService from "../../services/diagnoses";
+import EntryDetails from "./EntryDetails";
 
 import { Box, Typography } from "@mui/material";
 import FemaleIcon from "@mui/icons-material/Female";
@@ -68,23 +69,7 @@ const PatientPage = () => {
           entries
         </Typography>
         {patient.entries.map((entry) => (
-          <Box key={entry.id} sx={{ mb: 2 }}>
-            <Typography>
-              {entry.date} {entry.description}
-            </Typography>
-            {entry.diagnosisCodes && (
-              <Box component="ul" sx={{ ml: 3, mt: 1 }}>
-                {entry.diagnosisCodes.map((code) => {
-                  const diagnosis = diagnoses.find((d) => d.code === code);
-                  return (
-                    <li key={code}>
-                      {code} {diagnosis?.name}
-                    </li>
-                  );
-                })}
-              </Box>
-            )}
-          </Box>
+          <EntryDetails key={entry.id} entry={entry} diagnoses={diagnoses} />
         ))}
       </Box>
     </>
