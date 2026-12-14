@@ -101,6 +101,7 @@ const PatientPage = () => {
         <AddEntryForm
           onSubmit={submitNewEntry}
           onCancel={() => setShowForm(false)}
+          diagnoses={diagnoses}
         />
       )}
     </>

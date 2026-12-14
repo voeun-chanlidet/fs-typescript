@@ -9,23 +9,28 @@ import {
   Alert,
   FormControlLabel,
   Checkbox,
+  FormControl,
+  InputLabel,
+  Select,
+  Chip,
 } from "@mui/material";
 
-import { NewEntry, HealthCheckRating } from "../../types";
+import { NewEntry, HealthCheckRating, Diagnosis } from "../../types";
 
 interface Props {
   onSubmit: (values: NewEntry) => Promise<void>;
   onCancel: () => void;
+  diagnoses: Diagnosis[];
 }
 
-const AddEntryForm = ({ onSubmit, onCancel }: Props) => {
+const AddEntryForm = ({ onSubmit, onCancel, diagnoses }: Props) => {
   const [type, setType] = useState<NewEntry["type"]>("HealthCheck");
 
   // Common fields
   const [description, setDescription] = useState("");
   const [date, setDate] = useState("");
   const [specialist, setSpecialist] = useState("");
-  const [diagnosisCodes, setDiagnosisCodes] = useState("");
+  const [diagnosisCodes, setDiagnosisCodes] = useState<string[]>([]);
 
   // HealthCheck fields
   const [healthCheckRating, setHealthCheckRating] = useState<HealthCheckRating>(
@@ -52,14 +57,7 @@ const AddEntryForm = ({ onSubmit, onCancel }: Props) => {
       description,
       date,
       specialist,
-      ...(diagnosisCodes.trim()
-        ? {
-            diagnosisCodes: diagnosisCodes
-              .split(",")
-              .map((code) => code.trim())
-              .filter(Boolean),
-          }
-        : {}),
+      ...(diagnosisCodes.length > 0 ? { diagnosisCodes } : {}),
     };
 
     let entry: NewEntry;
@@ -142,13 +140,11 @@ const AddEntryForm = ({ onSubmit, onCancel }: Props) => {
       <Typography variant="h5" component="h3" sx={{ mb: 2 }}>
         New Entry
       </Typography>
-
       {error && (
         <Alert severity="error" sx={{ mb: 2 }}>
           {error}
         </Alert>
       )}
-
       <TextField
         select
         fullWidth
@@ -163,7 +159,6 @@ const AddEntryForm = ({ onSubmit, onCancel }: Props) => {
         </MenuItem>
         <MenuItem value="Hospital">Hospital</MenuItem>
       </TextField>
-
       <TextField
         fullWidth
         required
@@ -174,7 +169,6 @@ const AddEntryForm = ({ onSubmit, onCancel }: Props) => {
         margin="dense"
         slotProps={{ inputLabel: { shrink: true } }}
       />
-
       <TextField
         fullWidth
         required
@@ -183,7 +177,6 @@ const AddEntryForm = ({ onSubmit, onCancel }: Props) => {
         onChange={({ target }) => setDescription(target.value)}
         margin="dense"
       />
-
       <TextField
         fullWidth
         required
@@ -192,21 +185,6 @@ const AddEntryForm = ({ onSubmit, onCancel }: Props) => {
         onChange={({ target }) => setSpecialist(target.value)}
         margin="dense"
       />
-
-      {type === "HealthCheck" && (
-        <TextField
-          fullWidth
-          required
-          label="Health Check Rating (0-3)"
-          type="number"
-          value={healthCheckRating}
-          onChange={({ target }) =>
-            setHealthCheckRating(Number(target.value) as HealthCheckRating)
-          }
-          margin="dense"
-        />
-      )}
-
       {type === "OccupationalHealthcare" && (
         <>
           <TextField
@@ -255,7 +233,6 @@ const AddEntryForm = ({ onSubmit, onCancel }: Props) => {
           )}
         </>
       )}
-
       {type === "Hospital" && (
         <>
           <TextField
@@ -279,15 +256,58 @@ const AddEntryForm = ({ onSubmit, onCancel }: Props) => {
           />
         </>
       )}
+      <FormControl fullWidth margin="dense">
+        <InputLabel id="diagnosis-codes-label">Diagnosis codes</InputLabel>
 
-      <TextField
-        fullWidth
-        label="Diagnosis Codes (comma-separated)"
-        value={diagnosisCodes}
-        onChange={({ target }) => setDiagnosisCodes(target.value)}
-        margin="dense"
-      />
+        <Select
+          labelId="diagnosis-codes-label"
+          multiple
+          value={diagnosisCodes}
+          onChange={(event) =>
+            setDiagnosisCodes(event.target.value as string[])
+          }
+          label="Diagnosis codes"
+          renderValue={(selected) => (
+            <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5 }}>
+              {selected.map((code) => (
+                <Chip key={code} label={code} />
+              ))}
+            </Box>
+          )}
+        >
+          {diagnoses.map((diagnosis) => (
+            <MenuItem key={diagnosis.code} value={diagnosis.code}>
+              {diagnosis.code} - {diagnosis.name}
+            </MenuItem>
+          ))}
+        </Select>
+      </FormControl>
+      {type === "HealthCheck" && (
+        <FormControl fullWidth margin="dense">
+          <InputLabel id="health-rating-label">Health Check Rating</InputLabel>
 
+          <Select
+            labelId="health-rating-label"
+            value={healthCheckRating}
+            label="Health Check Rating"
+            onChange={({ target }) =>
+              setHealthCheckRating(target.value as HealthCheckRating)
+            }
+          >
+            <MenuItem value={HealthCheckRating.Healthy}>0 — Healthy</MenuItem>
+
+            <MenuItem value={HealthCheckRating.LowRisk}>1 — Low Risk</MenuItem>
+
+            <MenuItem value={HealthCheckRating.HighRisk}>
+              2 — High Risk
+            </MenuItem>
+
+            <MenuItem value={HealthCheckRating.CriticalRisk}>
+              3 — Critical Risk
+            </MenuItem>
+          </Select>
+        </FormControl>
+      )}
       <Box sx={{ display: "flex", gap: 1.5, mt: 1 }}>
         <Button type="submit" variant="contained">
           ADD
