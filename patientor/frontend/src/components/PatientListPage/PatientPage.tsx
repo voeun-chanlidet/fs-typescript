@@ -36,18 +36,49 @@ const PatientPage = () => {
     return <div>Loading...</div>;
   }
   return (
-    <Box sx={{ mt: 3 }}>
-      <Typography
-        variant="h5"
-        component="h2"
-        sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1 }}
-      >
-        {patient.name} {genderIcon(patient.gender)}
-      </Typography>
-      <Typography>ssn: {patient.ssn}</Typography>
-      <Typography>occupation: {patient.occupation}</Typography>
-      <Typography>date of birth: {patient.dateOfBirth}</Typography>
-    </Box>
+    <>
+      <Box sx={{ mt: 3 }}>
+        <Typography
+          variant="h5"
+          component="h2"
+          sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1 }}
+        >
+          {patient.name} {genderIcon(patient.gender)}
+        </Typography>
+        <Typography>ssn: {patient.ssn}</Typography>
+        <Typography>occupation: {patient.occupation}</Typography>
+        <Typography>date of birth: {patient.dateOfBirth}</Typography>
+      </Box>
+      <Box sx={{ mt: 3 }}>
+        <Typography
+          variant="h5"
+          component="h2"
+          sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1 }}
+        >
+          entries
+        </Typography>
+        <Typography>
+          {patient.entries.map((entry) => {
+            return (
+              <div key={entry.id}>
+                <Typography>
+                  {entry.date} {entry.description}
+                </Typography>
+                <Typography sx={{ ml: 5, mt: 2 }}>
+                  {entry.diagnosisCodes && (
+                    <ul>
+                      {entry.diagnosisCodes.map((code) => (
+                        <li key={code}>{code}</li>
+                      ))}
+                    </ul>
+                  )}
+                </Typography>
+              </div>
+            );
+          })}
+        </Typography>
+      </Box>
+    </>
   );
 };
 
